@@ -38,18 +38,18 @@ function runtimeStorage() {
     var f = globalThis.$falcon
     if (f) {
       if (typeof f.setStorage === 'function' && typeof f.getStorage === 'function') {
-        return { set: f.setStorage, get: f.getStorage, remove: f.removeStorage }
+        return { owner: f, set: f.setStorage, get: f.getStorage, remove: f.removeStorage }
       }
     }
     if (typeof globalThis.setStorage === 'function' && typeof globalThis.getStorage === 'function') {
-      return { set: globalThis.setStorage, get: globalThis.getStorage, remove: globalThis.removeStorage }
+      return { owner: globalThis, set: globalThis.setStorage, get: globalThis.getStorage, remove: globalThis.removeStorage }
     }
   } catch (e) {}
   return null
 }
 
-async function callMaybePromise(fn, args) {
-  var r = fn.apply(null, args)
+async function callMaybePromise(owner, fn, args) {
+  var r = fn.apply(owner, args)
   if (r && typeof r.then === 'function') r = await r
   return r
 }
@@ -62,7 +62,7 @@ export async function kvGet(key) {
     for (var i = 0; i < fns.length; i++) {
       if (typeof ns[fns[i]] !== 'function') continue
       try {
-        var r = await callMaybePromise(ns[fns[i]], [key])
+        var r = await callMaybePromise(ns, ns[fns[i]], [key])
         return { ok: true, value: r == null ? '' : r }
       } catch (e) {}
     }
@@ -73,7 +73,7 @@ export async function kvGet(key) {
     for (var j = 0; j < fns2.length; j++) {
       if (typeof kv[fns2[j]] !== 'function') continue
       try {
-        var r2 = await callMaybePromise(kv[fns2[j]], [key])
+        var r2 = await callMaybePromise(kv, kv[fns2[j]], [key])
         return { ok: true, value: r2 == null ? '' : r2 }
       } catch (e2) {}
     }
@@ -81,7 +81,7 @@ export async function kvGet(key) {
   var rt = runtimeStorage()
   if (rt && rt.get) {
     try {
-      var r3 = await callMaybePromise(rt.get, [key])
+      var r3 = await callMaybePromise(rt.owner, rt.get, [key])
       return { ok: true, value: r3 == null ? '' : r3 }
     } catch (e3) {}
   }
@@ -95,7 +95,7 @@ export async function kvSet(key, value) {
     for (var i = 0; i < fns.length; i++) {
       if (typeof ns[fns[i]] !== 'function') continue
       try {
-        await callMaybePromise(ns[fns[i]], [key, value])
+        await callMaybePromise(ns, ns[fns[i]], [key, value])
         return true
       } catch (e) {}
     }
@@ -106,7 +106,7 @@ export async function kvSet(key, value) {
     for (var j = 0; j < fns2.length; j++) {
       if (typeof kv[fns2[j]] !== 'function') continue
       try {
-        await callMaybePromise(kv[fns2[j]], [key, value])
+        await callMaybePromise(kv, kv[fns2[j]], [key, value])
         return true
       } catch (e2) {}
     }
@@ -114,7 +114,7 @@ export async function kvSet(key, value) {
   var rt = runtimeStorage()
   if (rt && rt.set) {
     try {
-      await callMaybePromise(rt.set, [key, value])
+      await callMaybePromise(rt.owner, rt.set, [key, value])
       return true
     } catch (e3) {}
   }
@@ -128,7 +128,7 @@ export async function kvRemove(key) {
     for (var i = 0; i < fns.length; i++) {
       if (typeof ns[fns[i]] !== 'function') continue
       try {
-        await callMaybePromise(ns[fns[i]], [key])
+        await callMaybePromise(ns, ns[fns[i]], [key])
         return true
       } catch (e) {}
     }
@@ -139,7 +139,7 @@ export async function kvRemove(key) {
     for (var j = 0; j < fns2.length; j++) {
       if (typeof kv[fns2[j]] !== 'function') continue
       try {
-        await callMaybePromise(kv[fns2[j]], [key])
+        await callMaybePromise(kv, kv[fns2[j]], [key])
         return true
       } catch (e2) {}
     }
@@ -147,7 +147,7 @@ export async function kvRemove(key) {
   var rt = runtimeStorage()
   if (rt && rt.remove) {
     try {
-      await callMaybePromise(rt.remove, [key])
+      await callMaybePromise(rt.owner, rt.remove, [key])
       return true
     } catch (e3) {}
   }

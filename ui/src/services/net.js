@@ -14,13 +14,9 @@
  */
 import { createRequest, describeErr, envSsid } from './net-core.js'
 import { getPanet, backendState } from './platform/panet-native.js'
-import { fwRequest, httpModule } from './platform/fw-http.js'
+import { fwRequest, httpModule, normalizeFirmwareRaw } from './platform/fw-http.js'
 import { log } from './logger.js'
 var _toldTransport = false
-
-function client() {
-  return null
-}
 
 /* base64 -> bytes; 预建 128 项查表, 大响应体下比 indexOf 快 */
 var B64_INDEX = null
@@ -190,7 +186,7 @@ var request = createRequest(async function (ctx) {
       /* 切换传输通道前再查一次: 到这一步已经超时的话不能再发一次 */
       if (expired()) throw e
       var fb = await fwRequest(ctx)
-      return normalizeRaw(fb)
+      return normalizeFirmwareRaw(fb)
     }
     return {
       statusCode: res && res.statusCode,
@@ -205,59 +201,9 @@ var request = createRequest(async function (ctx) {
     try { log('网络', '传输通道=falcon.jsapi.http (原生库不可用, 已降级)') } catch (e0) {}
   }
   if (expired()) throw new Error('请求超时（等待后端就绪已超过时限，未发出请求）')
-  return normalizeRaw(await fwRequest(ctx))
+  return normalizeFirmwareRaw(await fwRequest(ctx))
 }, 8)
 
-/* 固件通道返回的 body 可能是字符串/Uint8Array/Array, 统一成 Uint8Array */
-function normalizeRaw(raw) {
-  var b = raw && raw.body
-  var body
-  if (b == null) body = new Uint8Array(0)
-  else if (b instanceof Uint8Array) body = b
-  else if (typeof b === 'string') {
-    /* 固件返回的是【已按 UTF-8 解码的文本】, 直接按 latin1 取字节会让中文乱码。
-     * 这里自己把 JS 字符串编回 UTF-8 字节。 */
-    body = utf8Encode(b)
-  } else if (b && b.length != null) body = new Uint8Array(b)
-  else body = new Uint8Array(0)
-  return {
-    statusCode: raw && raw.statusCode,
-    headers: (raw && raw.headers) || (raw && raw.headerLines) || [],
-    body: body,
-    url: raw && raw.url,
-  }
-}
-
-/* JS 字符串 -> UTF-8 字节 (手写实现, 不依赖 TextEncoder: 部分固件没有它) */
-function utf8Encode(s) {
-  var out = []
-  for (var i = 0; i < s.length; i++) {
-    var c = s.charCodeAt(i)
-    if (c < 0x80) {
-      out.push(c)
-    } else if (c < 0x800) {
-      out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f))
-    } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
-      /* 代理对 -> 4 字节 */
-      var c2 = s.charCodeAt(i + 1)
-      if (c2 >= 0xdc00 && c2 <= 0xdfff) {
-        var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00)
-        out.push(
-          0xf0 | (cp >> 18),
-          0x80 | ((cp >> 12) & 0x3f),
-          0x80 | ((cp >> 6) & 0x3f),
-          0x80 | (cp & 0x3f)
-        )
-        i++
-        continue
-      }
-      out.push(0xef, 0xbf, 0xbd) /* 落单代理 -> U+FFFD */
-    } else {
-      out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f))
-    }
-  }
-  return new Uint8Array(out)
-}
 
 export { request, describeErr }
 
