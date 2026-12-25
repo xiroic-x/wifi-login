@@ -17,14 +17,14 @@
       <text class="about-row">appid: {{ appid }}</text>
 
       <text class="about-section">简介</text>
-      <text class="about-row">· WiFi 认证上网框架 + 模块化认证适配器（自动识别认证页类型）</text>
+      <text class="about-row">· 词典笔 WiFi 认证助手（月维护版）：自动识别认证页并登录，支持 Panabit/H3C iMC</text>
       <text class="about-row">· 连通性测试 / 账号密码登录 / 在线设备管理</text>
-      <text class="about-row">· 内置 Panabit 与 H3C iMC 适配器，更多认证系统见 ADAPTER.md</text>
+      <text class="about-row">· 开源仓库：github.com/xiroic-x/wifi-login</text>
 
       <text class="about-section">项目状态</text>
-      <text class="about-row">· 由于学业压力，本项目自 1.1.6 起暂停开发，不再承诺持续维护或持续适配新固件</text>
-      <text class="about-row">· 现有源码按现状保留，欢迎 Fork 后自行编译并发起更新</text>
-      <text class="about-row">· 仓库会酌情受理部分 PR，不保证全部接受或固定回复时间</text>
+      <text class="about-row">· 月维护版：每月集中处理缺陷修复、兼容性维护与经过验证的 PR</text>
+      <text class="about-row">· 常规功能开发暂缓，欢迎 Fork 后自行编译与扩展</text>
+      <text class="about-row">· 仓库会酌情受理 PR，不保证全部接受或固定回复时间</text>
       <text class="about-row">· 若项目对你有帮助，欢迎 Star 仓库</text>
       <text class="about-row">· 反馈页已停止受理问题反馈</text>
 
