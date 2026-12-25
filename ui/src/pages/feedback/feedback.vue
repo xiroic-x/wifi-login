@@ -9,8 +9,8 @@
 
     <scroller class="fb-body">
       <div class="notice">
-        <text class="notice-title">由于学业压力，本项目暂停开发。</text>
-        <text class="notice-text">无法再次受理问题反馈，也不会安排常规维护或承诺持续响应。</text>
+        <text class="notice-title">本项目为月维护版，暂不受理问题反馈。</text>
+        <text class="notice-text">每月集中处理缺陷修复与兼容性维护，不承诺固定更新节奏或即时响应。</text>
       </div>
 
       <text class="fb-section">后续参与方式</text>
